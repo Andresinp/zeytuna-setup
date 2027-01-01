@@ -26,6 +26,7 @@ header{padding:36px 0 30px}
 .brand{font-size:11px;letter-spacing:.22em;font-weight:600;color:var(--accent);margin-bottom:14px}
 h1{font-family:var(--serif);font-weight:300;font-size:clamp(38px,9vw,54px);line-height:1.08;letter-spacing:-.015em}
 .intro{color:var(--soft);margin-top:14px;font-size:16px;font-weight:300}
+.how{color:var(--soft);margin-top:10px;font-size:13.5px;line-height:1.6;max-width:560px}
 .summary{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
 .summary div{padding:16px 0 14px}
 .summary div+div{border-left:1px solid var(--line);padding-left:16px}
@@ -38,6 +39,8 @@ h1{font-family:var(--serif);font-weight:300;font-size:clamp(38px,9vw,54px);line-
 .btn:hover{border-color:var(--ink)}
 .notice{border-left:2px solid var(--accent);padding:4px 0 4px 14px;margin:18px 0 0;font-size:13px;color:var(--soft)}
 .notice button{color:var(--accent);font-weight:500;text-decoration:underline;text-underline-offset:3px;font-size:13px}
+.sync{font-size:12px;color:var(--faint);align-self:center;margin-left:4px}
+.sync.err{color:var(--accent)}
 .notice input{width:100%;border:1px solid var(--line);padding:8px;margin-top:6px;font-size:12px}
 ol{list-style:none}
 .task{display:grid;grid-template-columns:44px 1fr;padding:32px 0 28px;border-bottom:1px solid var(--line)}
@@ -75,7 +78,7 @@ footer b{color:var(--accent);font-weight:600}
 }
 @page{size:A4;margin:14mm 17mm}
 @media print{
-  .move{display:none}
+  .move,.sync{display:none}
   body{font-size:10.5pt;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   main{max-width:none;padding:0}
   .lang,.actions,.notice{display:none!important}
@@ -83,6 +86,7 @@ footer b{color:var(--accent);font-weight:600}
   .brand{margin-bottom:6px}
   h1{font-size:30pt}
   .intro{margin-top:6px;font-size:11pt}
+  .how{display:none}
   .summary div{padding:8px 0}
   .summary div+div{padding-left:14px}
   .summary b{font-size:17pt}
@@ -118,6 +122,7 @@ footer b{color:var(--accent);font-weight:600}
     <div class="brand">ZEYTUNA × LOCANTA</div>
     <h1 data-t="title"></h1>
     <p class="intro" data-t="intro"></p>
+    <p class="how" data-t="how"></p>
   </header>
   <section class="summary" aria-live="polite">
     <div><b id="sHours"></b><span data-t="totalHours"></span></div>
@@ -128,6 +133,7 @@ footer b{color:var(--accent);font-weight:600}
   <div class="actions">
     <button type="button" class="btn" id="copy" data-t="copy"></button>
     <button type="button" class="btn" id="print" data-t="print"></button>
+    <span class="sync" id="sync" aria-live="polite"></span>
   </div>
   <div class="notice" id="older" hidden><span data-t="older"></span> <button type="button" id="useLink" data-t="useLink"></button></div>
   <div class="notice" id="manual" hidden><span data-t="manual"></span><input id="manualUrl" readonly></div>
@@ -140,11 +146,14 @@ var IMP = [5,5,5,4,4,3,3,2,1];
 var HRS = ["2","6","3","8","2","6","1.5","2","1"];
 var N = IMP.length;
 var KEY = "zeytuna-setup-v1";
+// Shared copy in the Google Sheet "Zeytuna setup plan" (Apps Script web app, see Code.gs).
+var SHEET_URL = "https://script.google.com/macros/s/AKfycbwPyfV21rpXNQ_54_V0HvMar6FpwU0Rqgmx232TgelCWrYYalnjiD1vF808p13-Ngqy8Q/exec";
 
 var T = {
 en:{
  pageTitle:"Zeytuna × Locanta — Setup plan", title:"Setup plan",
  intro:"One task at a time. Assign each to one person.",
+ how:"Your team's to-do list for getting Locanta running. Move a task up or down to decide what comes first, write who is doing it, and tick Done when it's finished. Everyone sees the same page, and the bar fills up as you go. The same tasks are also in the app, under Goals.",
  totalHours:"TOTAL HOURS", assigned:"ASSIGNED", doneCount:"DONE",
  copy:"Copy link", copied:"Link copied", print:"Print / PDF",
  older:"This link is older than what is saved on this device, so your saved version is shown.", useLink:"Open the link's version",
@@ -198,6 +207,7 @@ en:{
 tr:{
  pageTitle:"Zeytuna × Locanta — Kurulum planı", title:"Kurulum planı",
  intro:"Her seferinde tek bir iş. Her işi tek bir kişiye verin.",
+ how:"Locanta'yı kurmak için ekibin yapılacaklar listesi. Önce hangi işin yapılacağına karar vermek için işleri yukarı ya da aşağı taşıyın, kimin yaptığını yazın ve bitince Bitti'yi işaretleyin. Herkes aynı sayfayı görür, çubuk ilerledikçe dolar. Aynı işler uygulamada Hedefler bölümünde de var.",
  totalHours:"TOPLAM SAAT", assigned:"ATANAN", doneCount:"BİTEN",
  copy:"Bağlantıyı kopyala", copied:"Bağlantı kopyalandı", print:"Yazdır / PDF",
  older:"Bu bağlantı, bu cihazda kayıtlı olandan daha eski; bu yüzden kayıtlı sürümünüz gösteriliyor.", useLink:"Bağlantıdaki sürümü aç",
@@ -310,14 +320,95 @@ function save(){
   state.t = Date.now();
   linkState = null; $("#older").hidden = true;
   persist();
+  scheduleSync();
+}
+
+/* ---- Shared copy: every change goes to the Sheet one field at a time; others' changes
+   come back every few seconds. ---- */
+var synced = null, remoteUpdated = 0, syncTimer = null, sending = false, lastError = false;
+var FIELDS = ["imp","who","hrs","done"];
+function clone(x){ return JSON.parse(JSON.stringify(x)); }
+function syncLabel(kind){
+  var tr = lang === "tr";
+  var txt = {saving: tr ? "Kaydediliyor…" : "Saving…", ok: tr ? "Herkesle paylaşılıyor" : "Shared with everyone", err: tr ? "Bağlantı yok — sonra kaydedilecek" : "Offline — will save later"}[kind];
+  var e = $("#sync"); e.textContent = "● " + txt; e.className = "sync" + (kind === "err" ? " err" : "");
+}
+function fromRemote(r){
+  var s = blank();
+  if (Array.isArray(r.order) && r.order.length === N && r.order.slice().sort(function(a,b){return a-b;}).join() === ident().join()) s.order = r.order.map(Number);
+  for (var i=0;i<N;i++){
+    var t = r.tasks && r.tasks[i];
+    if (!t) continue;
+    if (t.imp >= 1 && t.imp <= 5) s.imp[i] = Math.round(t.imp);
+    if (typeof t.who === "string") s.who[i] = t.who.slice(0,60);
+    if (typeof t.hrs === "string") s.hrs[i] = t.hrs.slice(0,6);
+    s.done[i] = !!t.done;
+  }
+  s.t = Number(r.updated) || 0;
+  return s;
+}
+function diff(a, b){
+  var out = [];
+  if (a.order.join() !== b.order.join()) out.push({path:["order"], value:b.order});
+  for (var i=0;i<N;i++) FIELDS.forEach(function(f){
+    if (a[f][i] !== b[f][i]){
+      out.push({path:["tasks",String(i),f], value:b[f][i]});
+      if (f === "done") out.push({path:["tasks",String(i),"doneAt"], value:b.done[i] ? Date.now() : null});
+    }
+  });
+  return out;
+}
+function scheduleSync(){
+  if (!SHEET_URL || SHEET_URL.indexOf("http") !== 0) return;
+  clearTimeout(syncTimer);
+  syncLabel("saving");
+  syncTimer = setTimeout(pushChanges, 700);
+}
+function pushChanges(){
+  syncTimer = null;
+  if (sending){ scheduleSync(); return; }
+  var changes = diff(synced || blank(), state);
+  if (!changes.length){ syncLabel(lastError ? "err" : "ok"); return; }
+  var before = synced;
+  synced = clone(state);
+  sending = true;
+  var titles = T.en.tasks.map(function(t){ return t[0]; });
+  changes.reduce(function(p, c){
+    return p.then(function(){ return fetch(SHEET_URL, {method:"POST", body: JSON.stringify({path:c.path, value:c.value, titles:titles})}); });
+  }, Promise.resolve()).then(function(){
+    sending = false; lastError = false; syncLabel("ok"); pull(true);
+  }, function(err){
+    console.warn("Could not save to the shared sheet", err);
+    sending = false; lastError = true; synced = before; syncLabel("err");
+    setTimeout(scheduleSync, 8000);
+  });
+}
+function pull(force){
+  if (!SHEET_URL || SHEET_URL.indexOf("http") !== 0) return;
+  if (!force && (syncTimer || sending)) return;
+  var a = document.activeElement;
+  var typing = a && a.tagName === "INPUT" && a.type === "text";
+  fetch(SHEET_URL).then(function(r){ return r.json(); }).then(function(r){
+    lastError = false;
+    if (!r.updated){
+      // Nothing shared yet: this device's plan becomes the shared one.
+      synced = blank(); remoteUpdated = 0; scheduleSync(); return;
+    }
+    if (syncTimer || sending) return;
+    if (r.updated > remoteUpdated || !synced){
+      remoteUpdated = r.updated;
+      if (typing && synced) return; // never replace a field while someone types in it
+      state = fromRemote(r); synced = clone(state); persist(); render();
+    }
+    syncLabel("ok");
+  }).catch(function(err){ console.warn("Could not read the shared sheet", err); lastError = true; syncLabel("err"); });
 }
 function persist(){
   try{ localStorage.setItem(KEY, JSON.stringify(pack(state))); }catch(e){ console.warn("Not saved on this device", e); }
-  history.replaceState(null, "", "#p=" + encode(state));
 }
 
 function load(){
-  var h = hashState(), l = localState();
+  var h = SHEET_URL.indexOf("http") === 0 ? null : hashState(), l = localState();
   linkState = null;
   if (h && l && l.t > h.t && JSON.stringify([pack(l).r, pack(l).o]) !== JSON.stringify([pack(h).r, pack(h).o])){ state = l; linkState = h; }
   else state = h || l || blank();
@@ -423,7 +514,8 @@ document.querySelectorAll("[data-lang]").forEach(function(b){
 $("#print").addEventListener("click", function(){ window.print(); });
 $("#useLink").addEventListener("click", function(){ state = linkState; linkState = null; $("#older").hidden = true; persist(); render(); });
 $("#copy").addEventListener("click", function(){
-  var url = location.href.split("#")[0].split("?")[0] + "#p=" + encode(state);
+  var base = location.href.split("#")[0].split("?")[0];
+  var url = SHEET_URL.indexOf("http") === 0 ? base : base + "#p=" + encode(state);
   var btn = $("#copy");
   function fallback(){ $("#manual").hidden = false; var i = $("#manualUrl"); i.value = url; i.focus(); i.select(); }
   if (!navigator.clipboard) return fallback();
@@ -438,6 +530,9 @@ var q = new URLSearchParams(location.search).get("lang");
 lang = [q, storedLang(), (navigator.language || "").slice(0,2), "en"].filter(function(x){ return T.hasOwnProperty(x); })[0];
 load();
 render();
+pull(true);
+setInterval(function(){ if (!document.hidden) pull(false); }, 8000);
+document.addEventListener("visibilitychange", function(){ if (!document.hidden) pull(false); });
 </script>
 </body>
 </html>
