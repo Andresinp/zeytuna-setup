@@ -41,6 +41,10 @@ h1{font-family:var(--serif);font-weight:300;font-size:clamp(38px,9vw,54px);line-
 .notice input{width:100%;border:1px solid var(--line);padding:8px;margin-top:6px;font-size:12px}
 ol{list-style:none}
 .task{display:grid;grid-template-columns:44px 1fr;padding:32px 0 28px;border-bottom:1px solid var(--line)}
+.move{display:flex;flex-direction:column;margin:6px 0 0 -6px}
+.move button{color:var(--soft);padding:4px 6px;line-height:0;border-radius:6px}
+.move button:hover:not(:disabled){color:var(--accent);background:#f6f4f5}
+.move button:disabled{opacity:.25;cursor:default}
 .num{font-family:var(--serif);font-weight:300;font-size:26px;line-height:1.2;color:var(--accent)}
 h2{font-family:var(--serif);font-weight:400;font-size:21px;line-height:1.35;letter-spacing:-.005em}
 .imp{display:flex;align-items:center;margin:4px 0 8px}
@@ -71,6 +75,7 @@ footer b{color:var(--accent);font-weight:600}
 }
 @page{size:A4;margin:14mm 17mm}
 @media print{
+  .move{display:none}
   body{font-size:10.5pt;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   main{max-width:none;padding:0}
   .lang,.actions,.notice{display:none!important}
@@ -246,7 +251,8 @@ tr:{
 
 var $ = function(s){ return document.querySelector(s); };
 
-function blank(){ return {imp:IMP.slice(), who:IMP.map(function(){return "";}), hrs:HRS.slice(), done:IMP.map(function(){return false;}), t:0}; }
+function ident(){ return IMP.map(function(_,i){ return i; }); }
+function blank(){ return {order:ident(), imp:IMP.slice(), who:IMP.map(function(){return "";}), hrs:HRS.slice(), done:IMP.map(function(){return false;}), t:0}; }
 
 /* Only what differs from the defaults travels in the link. */
 function pack(s){
@@ -260,6 +266,7 @@ function pack(s){
     if (Object.keys(r).length) rows[i] = r;
   }
   o.r = rows;
+  if (s.order.join() !== ident().join()) o.o = s.order.slice();
   return o;
 }
 function unpack(o){
@@ -274,6 +281,8 @@ function unpack(o){
     if (typeof r.h === "string") s.hrs[i] = r.h.slice(0,6);
     if (r.d) s.done[i] = true;
   }
+  // The owner's order, only if it is a real reordering of every task.
+  if (Array.isArray(o.o) && o.o.length === N && o.o.slice().sort(function(a,b){return a-b;}).join() === ident().join()) s.order = o.o.map(Number);
   return s;
 }
 function encode(s){
@@ -310,7 +319,7 @@ function persist(){
 function load(){
   var h = hashState(), l = localState();
   linkState = null;
-  if (h && l && l.t > h.t && JSON.stringify(pack(l).r) !== JSON.stringify(pack(h).r)){ state = l; linkState = h; }
+  if (h && l && l.t > h.t && JSON.stringify([pack(l).r, pack(l).o]) !== JSON.stringify([pack(h).r, pack(h).o])){ state = l; linkState = h; }
   else state = h || l || blank();
   $("#older").hidden = !linkState;
   if (h && !linkState) persist();
@@ -335,9 +344,27 @@ function render(){
   document.querySelectorAll("[data-t]").forEach(function(e){ e.textContent = d[e.getAttribute("data-t")]; });
   document.querySelectorAll("[data-lang]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.lang === lang); });
   var list = $("#tasks"); list.textContent = "";
-  d.tasks.forEach(function(task, n){
+  state.order.forEach(function(n, pos){
+    var task = d.tasks[n];
     var li = el("li","task" + (state.done[n] ? " is-done" : ""));
-    li.append(el("div","num", String(n+1)));
+    var side = el("div","side");
+    side.append(el("div","num", String(pos+1)));
+    var mv = el("div","move");
+    [[-1, lang === "tr" ? "Yukarı taşı" : "Move up", "M6 15l6-6 6 6"], [1, lang === "tr" ? "Aşağı taşı" : "Move down", "M6 9l6 6 6-6"]].forEach(function(m){
+      var b = el("button", null, '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+m[2]+'"/></svg>');
+      b.type = "button"; b.setAttribute("aria-label", m[1]); b.title = m[1];
+      var to = pos + m[0];
+      if (to < 0 || to >= N) b.disabled = true;
+      b.addEventListener("click", function(){
+        var o = state.order; o[pos] = o[to]; o[to] = n;
+        save(); render();
+        var moved = document.querySelectorAll("#tasks > li")[to];
+        if (moved){ moved.scrollIntoView({block:"nearest", behavior:"smooth"}); moved.querySelectorAll(".move button")[m[0] < 0 ? 0 : 1].focus({preventScroll:true}); }
+      });
+      mv.append(b);
+    });
+    side.append(mv);
+    li.append(side);
     var body = el("div");
     body.append(el("h2",null,task[0]));
     var imp = el("div","imp"); imp.append(el("span",null,d.imp));
