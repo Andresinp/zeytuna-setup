@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<title>Zeytuna × Locanta — Setup plan</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23E0484F'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17161a;--soft:#6f6c73;--faint:#a5a2a9;--line:#e9e7ea;--accent:#E0484F;--serif:"Fraunces",Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:#fff;color:var(--ink);font:400 15px/1.6 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:680px;margin:0 auto;padding:20px 22px 56px}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lang{display:flex;justify-content:flex-end;align-items:center;gap:2px;font-size:12px;letter-spacing:.12em;color:var(--line)}
+.lang button{padding:8px 8px;color:var(--faint);font-weight:500}
+.lang button[aria-pressed=true]{color:var(--accent)}
+header{padding:36px 0 30px}
+.brand{font-size:11px;letter-spacing:.22em;font-weight:600;color:var(--accent);margin-bottom:14px}
+h1{font-family:var(--serif);font-weight:300;font-size:clamp(38px,9vw,54px);line-height:1.08;letter-spacing:-.015em}
+.intro{color:var(--soft);margin-top:14px;font-size:16px;font-weight:300}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+.summary div{padding:16px 0 14px}
+.summary div+div{border-left:1px solid var(--line);padding-left:16px}
+.summary b{display:block;font-family:var(--serif);font-weight:300;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.summary span{font-size:11px;letter-spacing:.1em;color:var(--faint);font-weight:500}
+.progress{height:2px;margin-top:-1px}
+.progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 6px}
+.btn{border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-size:13px;font-weight:500}
+.btn:hover{border-color:var(--ink)}
+.notice{border-left:2px solid var(--accent);padding:4px 0 4px 14px;margin:18px 0 0;font-size:13px;color:var(--soft)}
+.notice button{color:var(--accent);font-weight:500;text-decoration:underline;text-underline-offset:3px;font-size:13px}
+.notice input{width:100%;border:1px solid var(--line);padding:8px;margin-top:6px;font-size:12px}
+ol{list-style:none}
+.task{display:grid;grid-template-columns:44px 1fr;padding:32px 0 28px;border-bottom:1px solid var(--line)}
+.num{font-family:var(--serif);font-weight:300;font-size:26px;line-height:1.2;color:var(--accent)}
+h2{font-family:var(--serif);font-weight:400;font-size:21px;line-height:1.35;letter-spacing:-.005em}
+.imp{display:flex;align-items:center;margin:4px 0 8px}
+.imp span{font-size:10.5px;letter-spacing:.1em;color:var(--faint);font-weight:500;margin-right:10px}
+.imp button{padding:10px 2px}
+.imp button i{display:block;width:22px;height:3px;background:var(--line)}
+.imp button.on i{background:var(--accent)}
+.steps{list-style:none;color:#3f3d43;font-size:14.5px}
+.steps li{position:relative;padding-left:16px;margin-top:5px}
+.steps li:before{content:"";position:absolute;left:0;top:.78em;width:7px;height:1px;background:var(--faint)}
+.path{font-weight:500;color:var(--ink)}
+.fields{grid-column:2;display:grid;grid-template-columns:1fr 92px auto;gap:18px;align-items:end;margin-top:20px}
+label.f span{display:block;font-size:10.5px;letter-spacing:.1em;color:var(--faint);font-weight:500}
+label.f input{width:100%;min-width:0;border:0;border-bottom:1px solid #d5d2d7;border-radius:0;background:none;padding:5px 0;height:36px;font-size:16px}
+label.f input:focus{outline:0;border-bottom-color:var(--accent)}
+.done{display:flex;align-items:center;gap:8px;height:36px;cursor:pointer;font-size:13px;font-weight:500}
+.done input{appearance:none;-webkit-appearance:none;width:20px;height:20px;border:1px solid #bdbac0;border-radius:50%;cursor:pointer;display:grid;place-content:center}
+.done input:checked{background:var(--accent);border-color:var(--accent)}
+.done input:checked:before{content:"";width:9px;height:5px;border:solid #fff;border-width:0 0 1.5px 1.5px;transform:translateY(-1px) rotate(-45deg)}
+.task.is-done h2,.task.is-done .steps,.task.is-done .num{opacity:.42}
+.extra{font-size:12px;color:var(--soft);font-style:italic;margin-top:8px}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:26px;font-size:12px;color:var(--faint)}
+footer b{color:var(--accent);font-weight:600}
+@media (max-width:420px){
+  main{padding-left:18px;padding-right:18px}
+  .task{grid-template-columns:34px 1fr}
+  .fields{grid-column:1/-1;gap:14px;grid-template-columns:1fr 78px auto}
+  .done span{display:none}
+}
+@page{size:A4;margin:14mm 17mm}
+@media print{
+  body{font-size:10.5pt;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  main{max-width:none;padding:0}
+  .lang,.actions,.notice{display:none!important}
+  header{padding:0 0 14px}
+  .brand{margin-bottom:6px}
+  h1{font-size:30pt}
+  .intro{margin-top:6px;font-size:11pt}
+  .summary div{padding:8px 0}
+  .summary div+div{padding-left:14px}
+  .summary b{font-size:17pt}
+  .summary div.zero{visibility:hidden}
+  .progress{display:none}
+  .task{break-inside:avoid;page-break-inside:avoid;padding:11px 0 10px;grid-template-columns:36px 1fr}
+  .num{font-size:17pt}
+  h2{font-size:13.5pt}
+  .imp{margin:3px 0 4px}
+  .imp button{padding:4px 2px;cursor:default}
+  .steps{font-size:9.8pt}
+  .steps li{margin-top:2px}
+  .fields{grid-column:2;grid-template-columns:1fr 150px 64px;gap:22px;margin-top:6px}
+  label.f{display:flex;align-items:flex-end;gap:10px}
+  label.f span{white-space:nowrap;line-height:24px}
+  label.f input{height:24px;padding:2px 0;font-size:11pt;border-bottom-color:#999}
+  label.f input::placeholder{color:transparent}
+  .done{height:24px;font-size:9.5pt}
+  .done span{display:inline}
+  .done input{width:14px;height:14px;border-color:#888}
+  .task.is-done h2,.task.is-done .steps,.task.is-done .num{opacity:1}
+  .extra{margin-top:2px;font-size:8.5pt}
+  footer{padding-top:14px;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<main>
+  <nav class="lang" aria-label="Language / Dil">
+    <button type="button" data-lang="en">EN</button>|<button type="button" data-lang="tr">TR</button>
+  </nav>
+  <header>
+    <div class="brand">ZEYTUNA × LOCANTA</div>
+    <h1 data-t="title"></h1>
+    <p class="intro" data-t="intro"></p>
+  </header>
+  <section class="summary" aria-live="polite">
+    <div><b id="sHours"></b><span data-t="totalHours"></span></div>
+    <div id="cA"><b id="sAssigned"></b><span data-t="assigned"></span></div>
+    <div id="cD"><b id="sDone"></b><span data-t="doneCount"></span></div>
+  </section>
+  <div class="progress"><i id="bar"></i></div>
+  <div class="actions">
+    <button type="button" class="btn" id="copy" data-t="copy"></button>
+    <button type="button" class="btn" id="print" data-t="print"></button>
+  </div>
+  <div class="notice" id="older" hidden><span data-t="older"></span> <button type="button" id="useLink" data-t="useLink"></button></div>
+  <div class="notice" id="manual" hidden><span data-t="manual"></span><input id="manualUrl" readonly></div>
+  <ol id="tasks"></ol>
+  <footer><span>Made with <b>Locanta</b></span><span data-t="date"></span></footer>
+</main>
+<script>
+"use strict";
+var IMP = [5,5,5,4,4,3,3,2,1];
+var HRS = ["2","6","3","8","2","6","1.5","2","1"];
+var N = IMP.length;
+var KEY = "zeytuna-setup-v1";
+
+var T = {
+en:{
+ pageTitle:"Zeytuna × Locanta — Setup plan", title:"Setup plan",
+ intro:"One task at a time. Assign each to one person.",
+ totalHours:"TOTAL HOURS", assigned:"ASSIGNED", doneCount:"DONE",
+ copy:"Copy link", copied:"Link copied", print:"Print / PDF",
+ older:"This link is older than what is saved on this device, so your saved version is shown.", useLink:"Open the link's version",
+ manual:"Copy this link:", date:"1 January 2027",
+ imp:"IMPORTANCE", impSet:"Set importance to", who:"WHO", whoPh:"Name", hours:"EST. HOURS", done:"Done",
+ tasks:[
+  ["Team: add every worker",[
+   "<b>More → Team → Add Worker</b>",
+   "For each person: full name, email, a first password, phone",
+   "Choose the group (Bar, Mutfak, Salon), which shows where they work",
+   "Replace the placeholder people (Bar 3, Chef 2–3, Waiter 1–3)"]],
+  ["Link every sales item to products, with quantities",[
+   "<b>Operations → Stock → Import sales → Till items</b>",
+   "Open each item that is not linked; pick its products and grams or cl per portion",
+   "Fill the missing amounts: coffees, breakfast, teas, off-menu cocktails",
+   "After the first sales import, check once that stock goes down correctly"],"Suggested: chef and manager together"],
+  ["Checklists: review and assign",[
+   "<b>More → Checklists</b>: open each list",
+   "Check that the items are right",
+   "Assign each list to people or to a group",
+   "Make sure the daily, weekly, monthly and yearly lists exist, on the right day"]],
+  ["Recipes: complete them and add the missing ones",[
+   "<b>More → Recipes</b>: open each preparation",
+   "Enter the real batch quantities, portions and steps",
+   "Add the recipes that are missing",
+   "Add photos where they help"],"Suggested: chef"],
+  ["Passwords and the app",[
+   "<b>More → Team</b>: open each person and set a password",
+   "Each person installs Locanta: App Store (iPhone), Google Play (Android)",
+   "Sign in with their own email and password",
+   "Check that they can see their tasks"]],
+  ["Products list with barcodes",[
+   "Start from the current product list (CSV)",
+   "Add the barcode of each product, package and box, using a scanner or a phone camera",
+   "Send the file back to Andrés to import",
+   "Or fill them in one by one: <b>More → Products</b> → edit"]],
+  ["Important contacts",[
+   "<b>More → Contacts</b>: add suppliers, electrician, plumber, owners and managers",
+   "Gas İGDAŞ 187 · Electricity BEDAŞ 186 · Water İSKİ 185",
+   "Beyoğlu Belediyesi · Zabıta 153 · Emergency 112",
+   "Give the emergency ones the tag “Emergency”"]],
+  ["Schedule: start using shifts",[
+   "<b>More → Scheduling</b>: create next week's shifts",
+   "Publish, so that workers can see them",
+   "Shift swaps and time off go through the app"],"After the setup, about 30 minutes a week."],
+  ["Stock counts and orders (optional, when ready)",[
+   "A weekly count by category: <b>Operations → Stock → Count</b>",
+   "Send orders to suppliers from the app"]]
+ ]
+},
+tr:{
+ pageTitle:"Zeytuna × Locanta — Kurulum planı", title:"Kurulum planı",
+ intro:"Her seferinde tek bir iş. Her işi tek bir kişiye verin.",
+ totalHours:"TOPLAM SAAT", assigned:"ATANAN", doneCount:"BİTEN",
+ copy:"Bağlantıyı kopyala", copied:"Bağlantı kopyalandı", print:"Yazdır / PDF",
+ older:"Bu bağlantı, bu cihazda kayıtlı olandan daha eski; bu yüzden kayıtlı sürümünüz gösteriliyor.", useLink:"Bağlantıdaki sürümü aç",
+ manual:"Bu bağlantıyı kopyalayın:", date:"1 Ocak 2027",
+ imp:"ÖNEM", impSet:"Önem derecesi", who:"SORUMLU", whoPh:"Ad", hours:"SÜRE (SAAT)", done:"Bitti",
+ tasks:[
+  ["Ekip: tüm çalışanları ekleyin",[
+   "<b>Daha Fazla → Ekip → Çalışan Ekle</b>",
+   "Her kişi için: ad soyad, e-posta, ilk şifre, telefon",
+   "Grubunu seçin (Bar, Mutfak, Salon); nerede çalıştığını bu gösterir",
+   "Geçici kayıtları gerçek kişilerle değiştirin (Bar 3, Chef 2–3, Waiter 1–3)"]],
+  ["Tüm satış kalemlerini ürünlere ve miktarlara bağlayın",[
+   "<b>Operasyonlar → Stok → Satış aktar → Kasa ürünleri</b>",
+   "Bağlı olmayan her kalemi açın; ürünleri ve porsiyon başına gram veya cl miktarını seçin",
+   "Eksik miktarları tamamlayın: kahveler, kahvaltı, çaylar, menü dışı kokteyller",
+   "İlk satış aktarımından sonra stoğun doğru düştüğünü bir kez kontrol edin"],"Öneri: şef ve müdür birlikte"],
+  ["Kontrol listeleri: gözden geçirin ve atayın",[
+   "<b>Daha Fazla → Kontrol listeleri</b>: her listeyi açın",
+   "Maddelerin doğru olduğunu kontrol edin",
+   "Her listeyi kişilere veya bir gruba atayın",
+   "Günlük, haftalık, aylık ve yıllık listelerin olduğunu ve günlerinin doğru olduğunu kontrol edin"]],
+  ["Tarifler: tamamlayın ve eksikleri ekleyin",[
+   "<b>Daha Fazla → Tarifler</b>: her hazırlığı açın",
+   "Gerçek parti miktarlarını, porsiyon sayısını ve yapılış adımlarını girin",
+   "Eksik tarifleri ekleyin",
+   "Faydalı olacak yerlere fotoğraf ekleyin"],"Öneri: şef"],
+  ["Şifreler ve uygulamanın indirilmesi",[
+   "<b>Daha Fazla → Ekip</b>: her kişiyi açıp şifre belirleyin",
+   "Herkes Locanta'yı yüklesin: App Store (iPhone), Google Play (Android)",
+   "Herkes kendi e-postası ve şifresiyle giriş yapsın",
+   "Görevlerini görebildiklerini kontrol edin"]],
+  ["Barkodlu ürün listesi",[
+   "Mevcut ürün listesinden (CSV) başlayın",
+   "Her ürünün, paketin ve kolinin barkodunu barkod okuyucu veya telefon kamerasıyla ekleyin",
+   "İçe aktarması için dosyayı Andrés'e geri gönderin",
+   "Ya da tek tek girin: <b>Daha Fazla → Ürünler</b> → düzenle"]],
+  ["Önemli kişiler",[
+   "<b>Daha Fazla → Kişiler</b>: tedarikçileri, elektrikçiyi, tesisatçıyı, ortakları ve müdürleri ekleyin",
+   "Doğalgaz İGDAŞ 187 · Elektrik BEDAŞ 186 · Su İSKİ 185",
+   "Beyoğlu Belediyesi · Zabıta 153 · Acil 112",
+   "Acil durum numaralarına “Acil” etiketi verin"]],
+  ["Programlama: vardiyaları kullanmaya başlayın",[
+   "<b>Daha Fazla → Programlama</b>: gelecek haftanın vardiyalarını oluşturun",
+   "Çalışanların görebilmesi için yayınlayın",
+   "Vardiya değişimi ve izin talepleri uygulama üzerinden yapılır"],"Kurulumdan sonra haftada yaklaşık 30 dakika."],
+  ["Stok sayımı ve sipariş (isteğe bağlı, hazır olunca)",[
+   "Kategoriye göre haftalık sayım: <b>Operasyonlar → Stok → Say</b>",
+   "Tedarikçi siparişlerini uygulamadan gönderin"]]
+ ]
+}};
+
+var $ = function(s){ return document.querySelector(s); };
+
+function blank(){ return {imp:IMP.slice(), who:IMP.map(function(){return "";}), hrs:HRS.slice(), done:IMP.map(function(){return false;}), t:0}; }
+
+/* Only what differs from the defaults travels in the link. */
+function pack(s){
+  var o = {t:s.t}, rows = {};
+  for (var i=0;i<N;i++){
+    var r = {};
+    if (s.imp[i] !== IMP[i]) r.i = s.imp[i];
+    if (s.who[i]) r.w = s.who[i];
+    if (s.hrs[i] !== HRS[i]) r.h = s.hrs[i];
+    if (s.done[i]) r.d = 1;
+    if (Object.keys(r).length) rows[i] = r;
+  }
+  o.r = rows;
+  return o;
+}
+function unpack(o){
+  if (!o || typeof o !== "object" || !o.r) return null;
+  var s = blank();
+  s.t = Number(o.t) || 0;
+  for (var i=0;i<N;i++){
+    var r = o.r[i];
+    if (!r) continue;
+    if (r.i >= 1 && r.i <= 5) s.imp[i] = Math.round(r.i);
+    if (typeof r.w === "string") s.who[i] = r.w.slice(0,60);
+    if (typeof r.h === "string") s.hrs[i] = r.h.slice(0,6);
+    if (r.d) s.done[i] = true;
+  }
+  return s;
+}
+function encode(s){
+  var bytes = new TextEncoder().encode(JSON.stringify(pack(s))), bin = "";
+  bytes.forEach(function(b){ bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function decode(str){
+  try{
+    var bin = atob(str.replace(/-/g,"+").replace(/_/g,"/"));
+    var bytes = Uint8Array.from(bin, function(c){ return c.charCodeAt(0); });
+    return unpack(JSON.parse(new TextDecoder().decode(bytes)));
+  }catch(e){ console.warn("Could not read the plan in the link", e); return null; }
+}
+function hashState(){ var m = location.hash.match(/^#p=([\w-]+)/); return m ? decode(m[1]) : null; }
+function localState(){
+  try{ return unpack(JSON.parse(localStorage.getItem(KEY))); }
+  catch(e){ return null; }
+}
+function storedLang(){ try{ return localStorage.getItem(KEY+"-lang"); }catch(e){ return null; } }
+
+var state, linkState = null, lang;
+
+function save(){
+  state.t = Date.now();
+  linkState = null; $("#older").hidden = true;
+  persist();
+}
+function persist(){
+  try{ localStorage.setItem(KEY, JSON.stringify(pack(state))); }catch(e){ console.warn("Not saved on this device", e); }
+  history.replaceState(null, "", "#p=" + encode(state));
+}
+
+function load(){
+  var h = hashState(), l = localState();
+  linkState = null;
+  if (h && l && l.t > h.t && JSON.stringify(pack(l).r) !== JSON.stringify(pack(h).r)){ state = l; linkState = h; }
+  else state = h || l || blank();
+  $("#older").hidden = !linkState;
+  if (h && !linkState) persist();
+}
+
+function el(tag, cls, html){ var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+
+function field(label, type, value, ph, onInput){
+  var l = el("label","f"), s = el("span",null,label), i = el("input");
+  i.type = "text"; i.value = value; i.placeholder = ph; i.autocomplete = "off";
+  if (type === "decimal"){ i.inputMode = "decimal"; i.maxLength = 6; }
+  else i.maxLength = 60;
+  i.addEventListener("input", function(){ onInput(i.value); save(); summary(); });
+  l.append(s,i);
+  return l;
+}
+
+function render(){
+  var d = T[lang];
+  document.documentElement.lang = lang;
+  document.title = d.pageTitle;
+  document.querySelectorAll("[data-t]").forEach(function(e){ e.textContent = d[e.getAttribute("data-t")]; });
+  document.querySelectorAll("[data-lang]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.lang === lang); });
+  var list = $("#tasks"); list.textContent = "";
+  d.tasks.forEach(function(task, n){
+    var li = el("li","task" + (state.done[n] ? " is-done" : ""));
+    li.append(el("div","num", String(n+1)));
+    var body = el("div");
+    body.append(el("h2",null,task[0]));
+    var imp = el("div","imp"); imp.append(el("span",null,d.imp));
+    var btns = [1,2,3,4,5].map(function(v){
+      var b = el("button", v <= state.imp[n] ? "on" : "", "<i></i>");
+      b.type = "button";
+      b.setAttribute("aria-label", d.impSet + " " + v);
+      b.setAttribute("aria-pressed", v === state.imp[n]);
+      b.addEventListener("click", function(){
+        state.imp[n] = v;
+        btns.forEach(function(x,k){ x.className = k < v ? "on" : ""; x.setAttribute("aria-pressed", k+1 === v); });
+        save();
+      });
+      imp.append(b);
+      return b;
+    });
+    body.append(imp);
+    var ul = el("ul","steps");
+    task[1].forEach(function(step){ ul.append(el("li",null,step.replace("<b>",'<b class="path">'))); });
+    body.append(ul);
+    if (task[2]) body.append(el("div","extra",task[2]));
+    li.append(body);
+    var f = el("div","fields");
+    f.append(field(d.who,"text",state.who[n],d.whoPh,function(v){ state.who[n] = v; }));
+    f.append(field(d.hours,"decimal",lang === "tr" ? state.hrs[n].replace(".",",") : state.hrs[n],"—",function(v){ state.hrs[n] = v.replace(",","."); }));
+    var done = el("label","done"), c = el("input");
+    c.type = "checkbox"; c.checked = state.done[n]; c.setAttribute("aria-label", d.done);
+    c.addEventListener("change", function(){ state.done[n] = c.checked; li.classList.toggle("is-done", c.checked); save(); summary(); });
+    done.append(c, el("span",null,d.done));
+    f.append(done);
+    li.append(f);
+    list.append(li);
+  });
+  summary();
+}
+
+function summary(){
+  var hours = state.hrs.reduce(function(a,h){ var v = parseFloat(h); return a + (v > 0 ? v : 0); }, 0);
+  var a = state.who.filter(function(w){ return w.trim(); }).length;
+  var d = state.done.filter(Boolean).length;
+  $("#sHours").textContent = (Math.round(hours*10)/10).toLocaleString(lang === "tr" ? "tr-TR" : "en-GB");
+  $("#sAssigned").textContent = a + "/" + N;
+  $("#sDone").textContent = d + "/" + N;
+  $("#cA").className = a ? "" : "zero";
+  $("#cD").className = d ? "" : "zero";
+  $("#bar").style.width = (d/N*100) + "%";
+}
+
+document.querySelectorAll("[data-lang]").forEach(function(b){
+  b.addEventListener("click", function(){
+    lang = b.dataset.lang;
+    try{ localStorage.setItem(KEY+"-lang", lang); }catch(e){}
+    render();
+  });
+});
+$("#print").addEventListener("click", function(){ window.print(); });
+$("#useLink").addEventListener("click", function(){ state = linkState; linkState = null; $("#older").hidden = true; persist(); render(); });
+$("#copy").addEventListener("click", function(){
+  var url = location.href.split("#")[0].split("?")[0] + "#p=" + encode(state);
+  var btn = $("#copy");
+  function fallback(){ $("#manual").hidden = false; var i = $("#manualUrl"); i.value = url; i.focus(); i.select(); }
+  if (!navigator.clipboard) return fallback();
+  navigator.clipboard.writeText(url).then(function(){
+    btn.textContent = T[lang].copied;
+    setTimeout(function(){ btn.textContent = T[lang].copy; }, 1800);
+  }, fallback);
+});
+window.addEventListener("hashchange", function(){ load(); render(); });
+
+var q = new URLSearchParams(location.search).get("lang");
+lang = [q, storedLang(), (navigator.language || "").slice(0,2), "en"].filter(function(x){ return T.hasOwnProperty(x); })[0];
+load();
+render();
+</script>
+</body>
+</html>
